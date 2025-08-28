@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section input {
+            padding: 15px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            margin: 10px;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .input-section input::placeholder {
+            color: #666;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(238, 90, 36, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .game-board {
+            margin: 30px 0;
+        }
+
+        .boxes-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 15px;
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .box {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .box:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .box.revealed {
+            animation: flip 0.6s ease-in-out;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(90deg); }
+            100% { transform: rotateY(0deg); }
+        }
+
+        .score-section {
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+
+        .score-item {
+            display: inline-block;
+            margin: 0 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .message {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .message.success {
+            background: rgba(46, 204, 113, 0.2);
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            color: #2ecc71;
+        }
+
+        .message.error {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid rgba(231, 76, 60, 0.4);
+            color: #e74c3c;
+        }
+
+        .message.info {
+            background: rgba(52, 152, 219, 0.2);
+            border: 1px solid rgba(52, 152, 219, 0.4);
+            color: #3498db;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+                margin: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .boxes-container {
+                grid-template-columns: repeat(5, 1fr);
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .box {
+                width: 60px;
+                height: 60px;
+                font-size: 2em;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 16px;
+            }
+
+            .input-section input {
+                min-width: 150px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🍏 Apple Game 🍏</h1>
+        
+        <div class="input-section">
+            <input type="text" id="playerId" placeholder="Enter your Game ID" />
+            <br>
+            <button class="btn" onclick="startGame()">Start Game</button>
+        </div>
+
+        <div id="gameBoard" class="game-board hidden">
+            <div class="score-section">
+                <div class="score-item">Player: <span id="playerName">-</span></div>
+                <div class="score-item">Apples Found: <span id="applesFound">0</span>/2</div>
+                <div class="score-item">Attempts: <span id="attempts">0</span></div>
+            </div>
+
+            <div class="boxes-container" id="boxesContainer">
+                <!-- Boxes will be generated here -->
+            </div>
+
+            <div class="message info" id="gameMessage">
+                Find the 2 apples! Click on the boxes to reveal what's inside.
+            </div>
+
+            <button class="btn" onclick="playAgain()" id="playAgainBtn" style="display: none;">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        let gameData = {
+            playerId: '',
+            boxes: [],
+            applesFound: 0,
+            attempts: 0,
+            gameEnded: false
+        };
+
+        function startGame() {
+            const playerIdInput = document.getElementById('playerId');
+            const playerId = playerIdInput.value.trim();
+            
+            if (playerId === '') {
+                showMessage('Please enter a Game ID!', 'error');
+                return;
+            }
+
+            gameData.playerId = playerId;
+            document.getElementById('playerName').textContent = playerId;
+            
+            // Hide input section and show game board
+            document.querySelector('.input-section').style.display = 'none';
+            document.getElementById('gameBoard').classList.remove('hidden');
+            
+            initializeGame();
+        }
+
+        function initializeGame() {
+            // Reset game state
+            gameData.applesFound = 0;
+            gameData.attempts = 0;
+            gameData.gameEnded = false;
+            
+            // Create array with 2 apples and 3 X's
+            gameData.boxes = ['🍏', '🍏', '❌', '❌', '❌'];
+            
+            // Shuffle the array
+            for (let i = gameData.boxes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [gameData.boxes[i], gameData.boxes[j]] = [gameData.boxes[j], gameData.boxes[i]];
+            }
+
+            // Create box elements and reveal them immediately
+            const boxesContainer = document.getElementById('boxesContainer');
+            boxesContainer.innerHTML = '';
+            
+            for (let i = 0; i < 5; i++) {
+                const box = document.createElement('div');
+                box.className = 'box revealed';
+                box.innerHTML = gameData.boxes[i];
+                boxesContainer.appendChild(box);
+            }
+
+            // Count apples automatically
+            gameData.applesFound = gameData.boxes.filter(item => item === '🍏').length;
+            gameData.attempts = 1;
+
+            // Update display
+            updateScore();
+            showMessage(`Game started for ${gameData.playerId}! You have ${gameData.applesFound} apples and ${5 - gameData.applesFound} X's in this round.`, 'success');
+            document.getElementById('playAgainBtn').style.display = 'inline-block';
+        }
+
+        function revealBox(index, boxElement) {
+            if (gameData.gameEnded || boxElement.classList.contains('revealed')) {
+                return;
+            }
+
+            // Reveal the box
+            boxElement.classList.add('revealed');
+            boxElement.innerHTML = gameData.boxes[index];
+            gameData.attempts++;
+
+            if (gameData.boxes[index] === '🍏') {
+                gameData.applesFound++;
+                showMessage(`Great! You found an apple! ${gameData.applesFound}/2 found.`, 'success');
+                
+                if (gameData.applesFound === 2) {
+                    setTimeout(() => {
+                        endGame(true);
+                    }, 1000);
+                }
+            } else {
+                showMessage('Oops! That\'s not an apple. Keep trying!', 'error');
+            }
+
+            updateScore();
+        }
+
+        function endGame(won) {
+            gameData.gameEnded = true;
+            
+            if (won) {
+                showMessage(`🎉 Congratulations ${gameData.playerId}! You found both apples in ${gameData.attempts} attempts!`, 'success');
+            }
+
+            // Reveal all boxes
+            const boxes = document.querySelectorAll('.box');
+            boxes.forEach((box, index) => {
+                if (!box.classList.contains('revealed')) {
+                    setTimeout(() => {
+                        box.classList.add('revealed');
+                        box.innerHTML = gameData.boxes[index];
+                    }, 500);
+                }
+            });
+
+            document.getElementById('playAgainBtn').style.display = 'inline-block';
+        }
+
+        function playAgain() {
+            initializeGame();
+        }
+
+        function updateScore() {
+            document.getElementById('applesFound').textContent = gameData.applesFound;
+            document.getElementById('attempts').textContent = gameData.attempts;
+        }
+
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('gameMessage');
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+        }
+    </script>
+</body>
+</html>
